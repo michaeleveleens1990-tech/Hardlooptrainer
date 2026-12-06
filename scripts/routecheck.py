@@ -100,7 +100,9 @@ def roads_nominatim(rs):
 
 
 HOOFD = ("motorway", "trunk", "primary")
-OVERPASS = "https://overpass-api.de/api/interpreter"
+OVERPASS = ["https://overpass.private.coffee/api/interpreter",
+            "https://overpass-api.de/api/interpreter",
+            "https://overpass.kumi.systems/api/interpreter"]
 RIJ_STEP = 20.0          # meter tussen controlepunten
 MIN_PRIMARY_M = 200      # aaneengesloten stuk waar primary het dichtst bij ligt -> afkeuren
 MIN_AUTOWEG_M = 40       # motorway/trunk (en _link): al bij kort stuk afkeuren
@@ -169,20 +171,22 @@ def roads_overpass(rs):
     coords = ",".join(f"{a:.6f},{b:.6f}" for a, b in pl)
     q = f'[out:json][timeout:90];way(around:15,{coords})["highway"];out tags geom;'
     last = None
-    for _ in range(3):
-        try:
-            req = urllib.request.Request(OVERPASS, data=urllib.parse.urlencode({"data": q}).encode(),
-                                         headers={"User-Agent": UA})
-            d = json.loads(urllib.request.urlopen(req, timeout=120).read())
-            ways = [{"highway": e["tags"].get("highway", ""), "name": e["tags"].get("name", ""),
-                     "geometry": [(g["lat"], g["lon"]) for g in e.get("geometry", [])]}
-                    for e in d.get("elements", []) if e.get("type") == "way"]
-            r = beoordeel_wegen(rs, ways)
-            r["aantal_ways"] = len(ways)
-            return r
-        except Exception as e:  # netwerk of overpass-drukte
-            last = str(e)[:80]
-            time.sleep(5)
+    for url in OVERPASS:
+        for _ in range(2):
+            try:
+                req = urllib.request.Request(url, data=urllib.parse.urlencode({"data": q}).encode(),
+                                             headers={"User-Agent": UA})
+                d = json.loads(urllib.request.urlopen(req, timeout=120).read())  # foutpagina's zijn geen JSON
+                ways = [{"highway": e["tags"].get("highway", ""), "name": e["tags"].get("name", ""),
+                         "geometry": [(g["lat"], g["lon"]) for g in e.get("geometry", [])]}
+                        for e in d.get("elements", []) if e.get("type") == "way"]
+                r = beoordeel_wegen(rs, ways)
+                r["aantal_ways"] = len(ways)
+                r["server"] = url.split("/")[2]
+                return r
+            except Exception as e:  # netwerk, drukte of kapotte server: volgende poging/server
+                last = f"{url.split('/')[2]}: {str(e)[:60]}"
+                time.sleep(3)
     raise RuntimeError(last)
 
 
