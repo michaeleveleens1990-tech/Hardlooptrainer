@@ -14,6 +14,7 @@ Staat er geen modus, draai dan `python3 scripts/modus.py` en gebruik de uitvoer.
 | avond      | dagelijks 21:31            | avondcontrole   |
 | week       | zondag 20:38               | weekplan        |
 | week-proef | op verzoek (droog testen)  | weekplan        |
+| zelfcontrole | vrijdag 08:47            | zelfcontrole    |
 
 Voer precies die ene modus uit met de bijbehorende subagent in `.claude/agents/`.
 Draai nooit meerdere modi in één run.
@@ -34,7 +35,7 @@ verplicht) en gebruik `komende_week`, `label_wo/vr/zo` en `week_klaarzetten`. Is
 - /Hardlopen/Coach/Logboek/, /Trainingslog/, /Vragen/
 - Weekbestanden (Vanoor + GPX + README): /Hardlopen/Vanoor/Week-NN/ (zelfde locatie als altijd).
 - Start/eind van elke route: 52.13666, 5.03709 (Stationsweg, voor nr. 14). Komoot altijd sport "jogging".
-- Komoot-GPX en routecontroles lopen in de cloud via `scripts/routecheck.py` (omgeving "Hardlooptrainer" staat mcp.main.komoot.net en nominatim.openstreetmap.org toe). Geen Mac nodig; bij een netwerkblokkade: planlink in de README en melden.
+- Komoot-GPX en routecontroles lopen in de cloud via `scripts/routecheck.py` (omgeving "Hardlooptrainer" staat mcp.main.komoot.net, nominatim.openstreetmap.org en de Overpass-servers overpass-api.de, overpass.kumi.systems en overpass.private.coffee toe). Geen Mac nodig; bij een netwerkblokkade: planlink in de README en melden.
 - Connectors: Intervals.icu (training/herstel), PushWard (meldingen), Pear (agenda
   "Privé gedeeld"), Dropbox, Komoot (alleen weekplan).
 

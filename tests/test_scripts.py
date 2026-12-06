@@ -147,6 +147,7 @@ class Modus(unittest.TestCase):
         self.assertEqual(c(2026, 12, 10, 19, 31), "donderdag")
         self.assertEqual(c(2026, 12, 8, 21, 31), "avond")
         self.assertEqual(c(2026, 12, 6, 20, 38), "week")
+        self.assertEqual(c(2026, 12, 11, 8, 47), "zelfcontrole")
 
     def test_geen_modus_midden_op_de_dag(self):
         with self.assertRaises(SystemExit):
