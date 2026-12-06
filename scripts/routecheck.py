@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Controleer en maak een Komoot-GPX schoon volgens coach-routes-v2.md.
+
+Gebruik:
+  python3 scripts/routecheck.py <gpx-url-of-bestand> --target-km 10 \
+      --name "Wo 25/11 · route 10 km" --out WNN-1-Wo-....gpx [--roads] [--others a.gpx b.gpx]
+
+Doet: downloaden, <ele> verwijderen, track-naam zetten, afstand, start/eind (<=30 m van
+52.13666,5.03709), zelfoverlap (<=10%), overlap met andere routes van de week,
+en met --roads het wegtype per ~350 m via Nominatim (1 verzoek/sec).
+Uitvoer: JSON met "ok" en per controle de uitkomst.
+"""
+import argparse, json, math, re, sys, time, urllib.request, urllib.parse
+
+START = (52.13666, 5.03709)
+UA = "hardloopcoach-routecheck/1.0"
+
+
+def hav(a, b):
+    R = 6371000.0
+    p1, p2 = math.radians(a[0]), math.radians(b[0])
+    dp, dl = p2 - p1, math.radians(b[1] - a[1])
+    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * R * math.asin(math.sqrt(h))
+
+
+def load(src):
+    if re.match(r"https?://", src):
+        req = urllib.request.Request(src, headers={"User-Agent": UA})
+        return urllib.request.urlopen(req, timeout=60).read().decode("utf-8")
+    return open(src, encoding="utf-8").read()
+
+
+def points(gpx):
+    return [(float(a), float(b)) for a, b in re.findall(r'<trkpt lat="([-\d.]+)" lon="([-\d.]+)"', gpx)]
+
+
+def clean(gpx, name):
+    gpx = re.sub(r"<ele>.*?</ele>", "", gpx)
+    if name:
+        esc = name.replace("&", "&amp;").replace("<", "&lt;")
+        gpx = re.sub(r"<name>.*?</name>", f"<name>{esc}</name>", gpx)
+    return gpx
+
+
+def resample(pts, step=10.0):
+    out, cum, last = [(pts[0], 0.0)], 0.0, pts[0]
+    for p in pts[1:]:
+        d = hav(last, p)
+        while d >= step:
+            f = step / d
+            last = (last[0] + (p[0] - last[0]) * f, last[1] + (p[1] - last[1]) * f)
+            cum += step
+            out.append((last, cum))
+            d = hav(last, p)
+    return out, cum
+
+
+def self_overlap(rs, total):
+    idx = [i for i, (_, c) in enumerate(rs) if 500 <= c <= total - 500]
+    hit = 0
+    for i in idx:
+        pi, ci = rs[i]
+        for j, (pj, cj) in enumerate(rs):
+            if cj - ci > 400 and hav(pi, pj) <= 20:
+                hit += 1
+                break
+    return 100.0 * hit / max(1, len(idx))
+
+
+def overlap_with(rs, other):
+    if not other:
+        return 0.0
+    o = [p for p, _ in other]
+    hit = sum(1 for p, _ in rs if any(hav(p, q) <= 20 for q in o))
+    return 100.0 * hit / len(rs)
+
+
+def roads(rs):
+    seq, nxt = [], 0.0
+    for p, c in rs:
+        if c >= nxt:
+            q = urllib.parse.urlencode({"format": "jsonv2", "lat": f"{p[0]:.6f}", "lon": f"{p[1]:.6f}", "zoom": 17})
+            req = urllib.request.Request("https://nominatim.openstreetmap.org/reverse?" + q, headers={"User-Agent": UA})
+            try:
+                d = json.loads(urllib.request.urlopen(req, timeout=30).read())
+                t = d.get("type") or d.get("category") or "?"
+            except Exception as e:
+                t = "fout:" + str(e)[:40]
+            seq.append((round(c), t))
+            nxt += 350
+            time.sleep(1.05)
+    bad = [s for s in seq if s[1] in ("motorway", "trunk", "motorway_link", "trunk_link", "primary_link")]
+    prim = [i for i, s in enumerate(seq) if s[1] == "primary"]
+    consec = any(b - a == 1 for a, b in zip(prim, prim[1:]))
+    return {"punten": seq, "afkeuren": bool(bad) or consec, "losse_primary": len(prim) > 0 and not consec,
+            "slecht": bad}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("src")
+    ap.add_argument("--target-km", type=float, required=True)
+    ap.add_argument("--name")
+    ap.add_argument("--out")
+    ap.add_argument("--roads", action="store_true")
+    ap.add_argument("--others", nargs="*", default=[])
+    a = ap.parse_args()
+
+    gpx = clean(load(a.src), a.name)
+    pts = points(gpx)
+    if len(pts) < 10:
+        print(json.dumps({"ok": False, "fout": "geen track gevonden"})); sys.exit(1)
+    rs, total = resample(pts)
+    res = {"afstand_km": round(total / 1000, 2)}
+    res["afstand_ok"] = abs(total / 1000 - a.target_km) <= 0.5
+    ds, de = hav(pts[0], START), hav(pts[-1], START)
+    res["start_eind_m"] = [round(ds), round(de)]
+    res["start_eind_ok"] = ds <= 30 and de <= 30
+    res["zelfoverlap_pct"] = round(self_overlap(rs, total), 1)
+    res["zelfoverlap_ok"] = res["zelfoverlap_pct"] <= 10
+    ov = {}
+    for f in a.others:
+        orgs, _ = resample(points(load(f)))
+        ov[f] = round(overlap_with(rs, orgs), 1)
+    res["overlap_andere_routes_pct"] = ov
+    res["overlap_boven_30"] = any(v > 30 for v in ov.values())
+    ok = res["afstand_ok"] and res["start_eind_ok"] and res["zelfoverlap_ok"]
+    if a.roads:
+        r = roads(rs)
+        res["wegen"] = r
+        ok = ok and not r["afkeuren"]
+    res["ok"] = ok
+    if a.out:
+        open(a.out, "w", encoding="utf-8").write(gpx)
+        res["geschreven"] = a.out
+    print(json.dumps(res, ensure_ascii=False, indent=1))
+    sys.exit(0 if ok else 2)
+
+
+if __name__ == "__main__":
+    main()

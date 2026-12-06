@@ -23,7 +23,7 @@ Draai nooit meerdere modi in één run.
 - /Hardlopen/Coach/Logboek/, /Trainingslog/, /Vragen/
 - Weekbestanden (Vanoor + GPX + README): /Hardlopen/Vanoor/Week-NN/ (zelfde locatie als altijd).
 - Start/eind van elke route: 52.13666, 5.03709 (Stationsweg, voor nr. 14). Komoot altijd sport "jogging".
-- Komoot-GPX alleen via de browser van de Mac (https://mcp.main.komoot.net); zonder Mac: planlink in de README en melden.
+- Komoot-GPX en routecontroles lopen in de cloud via `scripts/routecheck.py` (omgeving "Hardlooptrainer" staat mcp.main.komoot.net en nominatim.openstreetmap.org toe). Geen Mac nodig; bij een netwerkblokkade: planlink in de README en melden.
 - Connectors: Intervals.icu (training/herstel), PushWard (meldingen), Pear (agenda
   "Privé gedeeld"), Dropbox, Komoot (alleen weekplan).
 
