@@ -44,15 +44,17 @@ def clean(gpx, name):
 
 
 def resample(pts, step=10.0):
-    out, cum, last = [(pts[0], 0.0)], 0.0, pts[0]
-    for p in pts[1:]:
-        d = hav(last, p)
-        while d >= step:
-            f = step / d
-            last = (last[0] + (p[0] - last[0]) * f, last[1] + (p[1] - last[1]) * f)
-            cum += step
-            out.append((last, cum))
-            d = hav(last, p)
+    """Punten elke `step` meter langs de echte polyline; totaal = som van de segmenten."""
+    out, cum, nxt = [(pts[0], 0.0)], 0.0, step
+    for a, b in zip(pts, pts[1:]):
+        seg = hav(a, b)
+        if seg == 0:
+            continue
+        while nxt <= cum + seg:
+            f = (nxt - cum) / seg
+            out.append(((a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f), nxt))
+            nxt += step
+        cum += seg
     return out, cum
 
 
@@ -115,7 +117,7 @@ def analyse(gpx, target_km, others=()):
         orgs, _ = resample(points(other_gpx))
         ov[name] = round(overlap_with(rs, orgs), 1)
     res["overlap_andere_routes_pct"] = ov
-    res["overlap_boven_30"] = any(v > 30 for v in ov.values())
+    res["overlap_boven_30"] = any(v > 30 for v in ov.values())  # alleen melden in README, geen afkeuring
     res["ok"] = res["afstand_ok"] and res["start_eind_ok"] and res["zelfoverlap_ok"]
     return res, rs, total
 

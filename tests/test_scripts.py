@@ -45,6 +45,18 @@ class RouteCheck(unittest.TestCase):
         res, _, _ = routecheck.analyse(gpx_from(circle(3000 / (2 * math.pi), laps=2)), 6.0)
         self.assertFalse(res["zelfoverlap_ok"], res)
 
+    def test_afstand_is_echte_polylinelengte(self):
+        # cirkel met bekende omtrek: polyline van 400 punten ligt binnen 0,1% van 2*pi*r
+        r = 5000 / (2 * math.pi)
+        _, _, total = routecheck.analyse(gpx_from(circle(r)), 5.0)
+        self.assertAlmostEqual(total / 1000, 5.0, delta=0.01)
+
+    def test_overlap_boven_30_wijst_niet_af(self):
+        g = gpx_from(circle(3000 / (2 * math.pi)))
+        res, _, _ = routecheck.analyse(g, 3.0, [("zelfde", g)])
+        self.assertTrue(res["overlap_boven_30"])
+        self.assertTrue(res["ok"])
+
     def test_ele_weg_en_naam(self):
         g = routecheck.clean(gpx_from(circle(100)), "Wo 09/12 · route 3 km")
         self.assertNotIn("<ele>", g)
