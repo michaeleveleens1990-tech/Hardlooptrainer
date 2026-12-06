@@ -92,11 +92,17 @@ def roads_nominatim(rs):
             seq.append((round(c), t))
             nxt += 350
             time.sleep(1.05)
+    return beoordeel_nominatim(seq)
+
+
+def beoordeel_nominatim(seq):
+    """seq = [(afstand_m, wegtype)]. Afkeuren: snelweg/autoweg/_link. Primary: alleen melden
+    (Komoot plant in het hardloopprofiel niet bewust over autowegen; besluit Michael 6-12-2026)."""
     bad = [s for s in seq if s[1] in ("motorway", "trunk", "motorway_link", "trunk_link", "primary_link")]
-    prim = [i for i, s in enumerate(seq) if s[1] == "primary"]
-    consec = any(b - a == 1 for a, b in zip(prim, prim[1:]))
-    return {"punten": seq, "afkeuren": bool(bad) or consec, "losse_primary": len(prim) > 0 and not consec,
-            "slecht": bad}
+    prim = [s for s in seq if s[1] == "primary"]
+    return {"punten": seq, "afkeuren": bool(bad), "slecht": bad,
+            "waarschuwing_primary": [{"afstand_m": a} for a, _ in prim],
+            "primary_punten": len(prim), "bron": "nominatim"}
 
 
 HOOFD = ("motorway", "trunk", "primary")

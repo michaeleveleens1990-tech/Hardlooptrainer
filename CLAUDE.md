@@ -59,6 +59,7 @@ verplicht) en gebruik `komende_week`, `label_wo/vr/zo` en `week_klaarzetten`. Is
 - Naamgeving "W1 · Wo · 10 km · …": gebruik "Wo 25/11 · Tempo … · 10 km" (zonder weeknummer vooraan).
 - GPX via de browser van de Mac: dat gaat nu in de cloud met scripts/routecheck.py.
 - Maximaal 6 Komoot-pogingen: gebruik 8 (coach-routes-v2.md).
+- Wegcontrole (besluit Michael, 6-12-2026): Komoot plant in het hardloopprofiel niet bewust over autowegen. Afkeuren alleen bij snelweg/autoweg/oprit (motorway, trunk, _link). `primary`-stukken worden NIET afgekeurd maar gemeld in de README (wegnaam en aantal punten/lengte); met Overpass beschikbaar geldt de nauwkeurige variant (alleen afkeuren als een hoofdweg over >= 200 m het dichtstbij ligt, fiets- en voetpaden ernaast tellen niet).
 
 ## Tests
 `python3 -m unittest discover -s tests` (routecheck, week, modus). Draai die na elke wijziging aan scripts/.

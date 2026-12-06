@@ -106,6 +106,17 @@ class Wegen(unittest.TestCase):
         self.assertTrue(r["afkeuren"], r)
 
 
+class Nominatim(unittest.TestCase):
+    def test_primary_is_alleen_waarschuwing(self):
+        r = routecheck.beoordeel_nominatim([(0, "residential"), (350, "primary"), (700, "primary"), (1050, "cycleway")])
+        self.assertFalse(r["afkeuren"])
+        self.assertEqual(r["primary_punten"], 2)
+
+    def test_snelweg_en_trunk_link_wijzen_af(self):
+        self.assertTrue(routecheck.beoordeel_nominatim([(0, "motorway")])["afkeuren"])
+        self.assertTrue(routecheck.beoordeel_nominatim([(0, "trunk_link")])["afkeuren"])
+
+
 class Week(unittest.TestCase):
     def test_week04_op_6_december(self):
         w = week.bereken(date(2026, 12, 6))
