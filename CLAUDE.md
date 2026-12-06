@@ -21,6 +21,9 @@ Draai nooit meerdere modi in één run.
 - /Hardlopen/Coach/coach-instructies.md, coach-proactief.md, coach-agenda-v2.md,
   coach-weer-en-planning.md, coach-routes-v2.md, masterplan.md
 - /Hardlopen/Coach/Logboek/, /Trainingslog/, /Vragen/
+- Weekbestanden (Vanoor + GPX + README): /Hardlopen/Vanoor/Week-NN/ (zelfde locatie als altijd).
+- Start/eind van elke route: 52.13666, 5.03709 (Stationsweg, voor nr. 14). Komoot altijd sport "jogging".
+- Komoot-GPX alleen via de browser van de Mac (https://mcp.main.komoot.net); zonder Mac: planlink in de README en melden.
 - Connectors: Intervals.icu (training/herstel), PushWard (meldingen), Pear (agenda
   "Privé gedeeld"), Dropbox, Komoot (alleen weekplan).
 
