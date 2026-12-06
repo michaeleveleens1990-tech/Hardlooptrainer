@@ -68,6 +68,44 @@ class RouteCheck(unittest.TestCase):
         self.assertTrue(res["overlap_boven_30"])
 
 
+def lijn(lat, lon0, lon1, n=60):
+    return [(lat, lon0 + (lon1 - lon0) * i / n) for i in range(n + 1)]
+
+
+class Wegen(unittest.TestCase):
+    """Offline test van beoordeel_wegen met synthetische OSM-ways (geen netwerk)."""
+    LAT = 52.14
+
+    def route(self, lat, lon0=5.03, lon1=5.045):
+        pts = lijn(lat, lon0, lon1, 300)
+        rs, _ = routecheck.resample(pts)
+        return rs
+
+    def test_fietspad_naast_primary_is_ok(self):
+        d = 8 / 110540.0          # fietspad 8 m ten noorden van de hoofdweg
+        ways = [{"highway": "primary", "name": "Hoofdweg", "geometry": lijn(self.LAT, 5.02, 5.055)},
+                {"highway": "cycleway", "name": "", "geometry": lijn(self.LAT + d, 5.02, 5.055)}]
+        r = routecheck.beoordeel_wegen(self.route(self.LAT + d), ways)
+        self.assertFalse(r["afkeuren"], r)
+
+    def test_lopen_op_primary_wordt_afgekeurd(self):
+        ways = [{"highway": "primary", "name": "Hoofdweg", "geometry": lijn(self.LAT, 5.02, 5.055)}]
+        r = routecheck.beoordeel_wegen(self.route(self.LAT), ways)
+        self.assertTrue(r["afkeuren"], r)
+
+    def test_korte_kruising_is_ok(self):
+        # route kruist een primary in ~30 m
+        ways = [{"highway": "primary", "name": "Kruising",
+                 "geometry": [(self.LAT - 0.001, 5.0375), (self.LAT + 0.001, 5.0375)]}]
+        r = routecheck.beoordeel_wegen(self.route(self.LAT), ways)
+        self.assertFalse(r["afkeuren"], r)
+
+    def test_trunk_wordt_snel_afgekeurd(self):
+        ways = [{"highway": "trunk_link", "name": "", "geometry": lijn(self.LAT, 5.0360, 5.0368, 10)}]
+        r = routecheck.beoordeel_wegen(self.route(self.LAT), ways)
+        self.assertTrue(r["afkeuren"], r)
+
+
 class Week(unittest.TestCase):
     def test_week04_op_6_december(self):
         w = week.bereken(date(2026, 12, 6))

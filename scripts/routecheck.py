@@ -78,7 +78,7 @@ def overlap_with(rs, other):
     return 100.0 * hit / len(rs)
 
 
-def roads(rs):
+def roads_nominatim(rs):
     seq, nxt = [], 0.0
     for p, c in rs:
         if c >= nxt:
@@ -97,6 +97,102 @@ def roads(rs):
     consec = any(b - a == 1 for a, b in zip(prim, prim[1:]))
     return {"punten": seq, "afkeuren": bool(bad) or consec, "losse_primary": len(prim) > 0 and not consec,
             "slecht": bad}
+
+
+HOOFD = ("motorway", "trunk", "primary")
+OVERPASS = "https://overpass-api.de/api/interpreter"
+RIJ_STEP = 20.0          # meter tussen controlepunten
+MIN_PRIMARY_M = 200      # aaneengesloten stuk waar primary het dichtst bij ligt -> afkeuren
+MIN_AUTOWEG_M = 40       # motorway/trunk (en _link): al bij kort stuk afkeuren
+
+
+def _proj(lat0):
+    kx = 111320.0 * math.cos(math.radians(lat0))
+    return lambda p: ((p[1]) * kx, p[0] * 110540.0)
+
+
+def _dist_pt_seg(px, py, ax, ay, bx, by):
+    dx, dy = bx - ax, by - ay
+    l2 = dx * dx + dy * dy
+    t = 0.0 if l2 == 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / l2))
+    return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+
+
+def beoordeel_wegen(rs, ways):
+    """Pure beoordeling: voor elk routepunt de dichtstbijzijnde weg (OSM-way); stukken waar dat
+    een hoofdweg is, worden aaneengesloten geteld. ways = [{"highway":..,"name":..,"geometry":[(lat,lon),..]}]"""
+    if not rs:
+        return {"afkeuren": False, "runs": [], "bron": "overpass"}
+    proj = _proj(rs[0][0][0])
+    segs = []
+    for w in ways:
+        g = [proj(p) for p in w["geometry"]]
+        for a, b in zip(g, g[1:]):
+            segs.append((w["highway"], w.get("name", ""), a, b))
+    samples, nxt = [], 0.0
+    for p, c in rs:
+        if c >= nxt:
+            samples.append((p, c))
+            nxt += RIJ_STEP
+    runs, cur = [], None
+    for p, c in samples:
+        px, py = proj(p)
+        best, bt, bn = None, None, ""
+        for hw, nm, a, b in segs:
+            d = _dist_pt_seg(px, py, a[0], a[1], b[0], b[1])
+            if best is None or d < best:
+                best, bt, bn = d, hw, nm
+        # alleen als de weg echt vlakbij ligt (<=15 m); anders onbekend
+        base = bt.replace("_link", "") if bt else None
+        hoofd = best is not None and best <= 15 and base in HOOFD
+        if hoofd:
+            if cur and cur["type"] == bt:
+                cur["einde"] = c
+            else:
+                cur = {"type": bt, "naam": bn, "start": c, "einde": c}
+                runs.append(cur)
+        else:
+            cur = None
+    bad = []
+    for r in runs:
+        lengte = r["einde"] - r["start"] + RIJ_STEP
+        r["lengte_m"] = round(lengte)
+        autoweg = r["type"].endswith("_link") or r["type"] in ("motorway", "trunk")
+        if (autoweg and lengte >= MIN_AUTOWEG_M) or (r["type"] == "primary" and lengte >= MIN_PRIMARY_M):
+            bad.append(r)
+    return {"afkeuren": bool(bad), "slecht": bad, "hoofdweg_stukken": runs, "bron": "overpass"}
+
+
+def roads_overpass(rs):
+    # polyline om de ~50 m, query alle highway-ways binnen 15 m
+    pl = [p for p, c in rs][::5]
+    coords = ",".join(f"{a:.6f},{b:.6f}" for a, b in pl)
+    q = f'[out:json][timeout:90];way(around:15,{coords})["highway"];out tags geom;'
+    last = None
+    for _ in range(3):
+        try:
+            req = urllib.request.Request(OVERPASS, data=urllib.parse.urlencode({"data": q}).encode(),
+                                         headers={"User-Agent": UA})
+            d = json.loads(urllib.request.urlopen(req, timeout=120).read())
+            ways = [{"highway": e["tags"].get("highway", ""), "name": e["tags"].get("name", ""),
+                     "geometry": [(g["lat"], g["lon"]) for g in e.get("geometry", [])]}
+                    for e in d.get("elements", []) if e.get("type") == "way"]
+            r = beoordeel_wegen(rs, ways)
+            r["aantal_ways"] = len(ways)
+            return r
+        except Exception as e:  # netwerk of overpass-drukte
+            last = str(e)[:80]
+            time.sleep(5)
+    raise RuntimeError(last)
+
+
+def roads(rs):
+    try:
+        return roads_overpass(rs)
+    except Exception as e:
+        r = roads_nominatim(rs)
+        r["bron"] = "nominatim (terugval: overpass faalde: %s)" % e
+        return r
 
 
 def analyse(gpx, target_km, others=()):
