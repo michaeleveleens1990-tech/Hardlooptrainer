@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Dropbox__create_file",
+      "mcp__Dropbox__create_folder",
+      "mcp__Intervals_icu__schedule_workout",
+      "mcp__Intervals_icu__update_planned_workout",
+      "mcp__Intervals_icu__log_activity",
+      "mcp__Pear__pear_create_event",
+      "mcp__Pear__pear_update_event",
+      "mcp__Pear__pear_create_events_batch",
+      "mcp__PushWard__create_notification",
+      "mcp__PushWard__wait_for_answer",
+      "mcp__PushWard__get_notification_answer",
+      "mcp__PushWard__retract_notifications",
+      "mcp__komoot__plan_loop",
+      "mcp__komoot__plan_route",
+      "mcp__komoot__export_gpx"
+    ],
+    "deny": [
+      "mcp__Dropbox__delete",
+      "mcp__Dropbox__move",
+      "mcp__Intervals_icu__delete_activity",
+      "mcp__Intervals_icu__delete_planned_event",
+      "mcp__Intervals_icu__delete_library_item",
+      "mcp__Intervals_icu__delete_duplicate_activities",
+      "mcp__Pear__pear_delete_event",
+      "mcp__Pear__pear_cancel_event"
+    ]
+  }
+}
