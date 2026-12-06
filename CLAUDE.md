@@ -13,9 +13,20 @@ Staat er geen modus, draai dan `python3 scripts/modus.py` en gebruik de uitvoer.
 | donderdag  | donderdag 19:31            | donderdagcheck  |
 | avond      | dagelijks 21:31            | avondcontrole   |
 | week       | zondag 20:38               | weekplan        |
+| week-proef | op verzoek (droog testen)  | weekplan        |
 
 Voer precies die ene modus uit met de bijbehorende subagent in `.claude/agents/`.
 Draai nooit meerdere modi in één run.
+
+**Proefmodus:** staat er `-proef` achter de modus (bijv. "Modus: week-proef"), dan voer je alle
+stappen uit die alleen lezen of plannen, maar je SCHRIJFT NIETS: geen Dropbox-bestanden, geen
+Intervals.icu-wijzigingen, geen Pear-events, geen PushWard-melding. Routes mag je plannen en met
+`scripts/routecheck.py` controleren (uitvoer naar een tijdelijke map). Sluit af met een lijst
+"zou doen: …" per stap en wat er zou zijn weggeschreven.
+
+**Datums en weeknummer komen uit code:** draai `python3 scripts/week.py` (voor week-modus
+verplicht) en gebruik `komende_week`, `label_wo/vr/zo` en `week_klaarzetten`. Is
+`week_klaarzetten` false of `na_wedstrijd` true, volg dan regel 7 hieronder.
 
 ## Bronnen (single source of truth blijft Dropbox, kopieer niets naar deze repo)
 - /Hardlopen/Coach/coach-instructies.md, coach-proactief.md, coach-agenda-v2.md,
@@ -35,5 +46,19 @@ Draai nooit meerdere modi in één run.
 4. Geen signaal / niets te melden: stop zonder bericht en zonder bestanden (avond: één regel "Geen nieuwe run vandaag.").
 5. Vragen met knoppen gaan via PushWard, leg ze vast in /Hardlopen/Coach/Vragen/, wacht maximaal 5 minuten.
 6. Lukt een agenda- of Pear-wijziging niet, zeg dat expliciet in de bevestiging.
-7. Na 24 januari 2027: geen training meer klaarzetten; één afsluitende terugblik, daarna stil.
+7. Na 24 januari 2027 (`na_wedstrijd` in scripts/week.py): geen training meer klaarzetten; één afsluitende terugblik, daarna stil.
 8. "Verslag"-knop/-link: https://claude.ai/artifact/DqqHob7u2EacwpiDNsk4Qz
+9. **Fouten niet verzwijgen.** Faalt een stap die het resultaat raakt (connector weg, Dropbox-schrijffout,
+   GPX of Komoot onbereikbaar, route na alle pogingen afgekeurd), stuur dan één PushWard-melding
+   (huisstijl uit coach-proactief.md, level active, title "Hardloopcoach: <modus> deels mislukt",
+   body in één of twee zinnen met wat niet lukte). Alleen "niets te melden" blijft stil. In proefmodus
+   geen melding, alleen in het eindbericht.
+
+## Verouderd in /Hardlopen/Coach/coach-instructies.md (negeer, de v2-bestanden gaan voor)
+- Startpunt 52.1385, 5.0355 (Marco Pololaan): gebruik 52.13666, 5.03709 (Stationsweg).
+- Naamgeving "W1 · Wo · 10 km · …": gebruik "Wo 25/11 · Tempo … · 10 km" (zonder weeknummer vooraan).
+- GPX via de browser van de Mac: dat gaat nu in de cloud met scripts/routecheck.py.
+- Maximaal 6 Komoot-pogingen: gebruik 8 (coach-routes-v2.md).
+
+## Tests
+`python3 -m unittest discover -s tests` (routecheck, week, modus). Draai die na elke wijziging aan scripts/.

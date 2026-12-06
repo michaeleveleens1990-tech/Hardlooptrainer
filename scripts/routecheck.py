@@ -97,6 +97,29 @@ def roads(rs):
             "slecht": bad}
 
 
+def analyse(gpx, target_km, others=()):
+    """Pure controle op GPX-tekst (geen netwerk). Geeft dict met uitkomsten."""
+    pts = points(gpx)
+    if len(pts) < 10:
+        return {"ok": False, "fout": "geen track gevonden"}, None, 0.0
+    rs, total = resample(pts)
+    res = {"afstand_km": round(total / 1000, 2)}
+    res["afstand_ok"] = abs(total / 1000 - target_km) <= 0.5
+    ds, de = hav(pts[0], START), hav(pts[-1], START)
+    res["start_eind_m"] = [round(ds), round(de)]
+    res["start_eind_ok"] = ds <= 30 and de <= 30
+    res["zelfoverlap_pct"] = round(self_overlap(rs, total), 1)
+    res["zelfoverlap_ok"] = res["zelfoverlap_pct"] <= 10
+    ov = {}
+    for name, other_gpx in others:
+        orgs, _ = resample(points(other_gpx))
+        ov[name] = round(overlap_with(rs, orgs), 1)
+    res["overlap_andere_routes_pct"] = ov
+    res["overlap_boven_30"] = any(v > 30 for v in ov.values())
+    res["ok"] = res["afstand_ok"] and res["start_eind_ok"] and res["zelfoverlap_ok"]
+    return res, rs, total
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
@@ -108,24 +131,10 @@ def main():
     a = ap.parse_args()
 
     gpx = clean(load(a.src), a.name)
-    pts = points(gpx)
-    if len(pts) < 10:
-        print(json.dumps({"ok": False, "fout": "geen track gevonden"})); sys.exit(1)
-    rs, total = resample(pts)
-    res = {"afstand_km": round(total / 1000, 2)}
-    res["afstand_ok"] = abs(total / 1000 - a.target_km) <= 0.5
-    ds, de = hav(pts[0], START), hav(pts[-1], START)
-    res["start_eind_m"] = [round(ds), round(de)]
-    res["start_eind_ok"] = ds <= 30 and de <= 30
-    res["zelfoverlap_pct"] = round(self_overlap(rs, total), 1)
-    res["zelfoverlap_ok"] = res["zelfoverlap_pct"] <= 10
-    ov = {}
-    for f in a.others:
-        orgs, _ = resample(points(load(f)))
-        ov[f] = round(overlap_with(rs, orgs), 1)
-    res["overlap_andere_routes_pct"] = ov
-    res["overlap_boven_30"] = any(v > 30 for v in ov.values())
-    ok = res["afstand_ok"] and res["start_eind_ok"] and res["zelfoverlap_ok"]
+    res, rs, total = analyse(gpx, a.target_km, [(f, load(f)) for f in a.others])
+    if rs is None:
+        print(json.dumps(res)); sys.exit(1)
+    ok = res["ok"]
     if a.roads:
         r = roads(rs)
         res["wegen"] = r
