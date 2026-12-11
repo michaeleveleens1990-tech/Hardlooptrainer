@@ -2,7 +2,7 @@
 """Bepaal de hardloop-modus uit tijdstip en weekdag (Europe/Amsterdam).
 
 Gebruik: python3 scripts/modus.py [--nu 2026-12-06T21:31]
-Uitvoer: ochtend | donderdag | avond | week | zelfcontrole   (de dichtstbijzijnde geplande slot, max 90 min ernaast)
+Uitvoer: ochtend | donderdag | avond | avond-laat | week | zelfcontrole   (de dichtstbijzijnde geplande slot, max 90 min ernaast)
 """
 import sys
 from datetime import datetime
@@ -13,6 +13,9 @@ SLOTS = [
     (None, 6, 33, "ochtend"),
     (3, 19, 31, "donderdag"),
     (None, 21, 31, "avond"),
+    (2, 22, 31, "avond-laat"),
+    (4, 22, 31, "avond-laat"),
+    (6, 22, 31, "avond-laat"),
     (6, 20, 38, "week"),
     (4, 8, 47, "zelfcontrole"),
 ]

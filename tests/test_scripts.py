@@ -149,6 +149,11 @@ class Modus(unittest.TestCase):
         self.assertEqual(c(2026, 12, 6, 20, 38), "week")
         self.assertEqual(c(2026, 12, 11, 8, 47), "zelfcontrole")
 
+    def test_avond_laat_op_trainingsdag(self):
+        c = lambda y, m, d, h, mi: modus.bepaal(datetime(y, m, d, h, mi, tzinfo=self.tz))
+        self.assertEqual(c(2026, 12, 11, 22, 31), "avond-laat")
+        self.assertEqual(c(2026, 12, 10, 22, 31), "avond")
+
     def test_geen_modus_midden_op_de_dag(self):
         with self.assertRaises(SystemExit):
             modus.bepaal(datetime(2026, 12, 8, 13, 0, tzinfo=self.tz))

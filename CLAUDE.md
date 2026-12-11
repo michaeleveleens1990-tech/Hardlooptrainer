@@ -12,6 +12,7 @@ Staat er geen modus, draai dan `python3 scripts/modus.py` en gebruik de uitvoer.
 | ochtend    | dagelijks 06:33            | ochtendcheck    |
 | donderdag  | donderdag 19:31            | donderdagcheck  |
 | avond      | dagelijks 21:31            | avondcontrole   |
+| avond-laat | wo/vr/zo 22:31 (trainingsdagen) | avondcontrole (alleen late sync) |
 | week       | zondag 20:38               | weekplan        |
 | week-proef | op verzoek (droog testen)  | weekplan        |
 | zelfcontrole | vrijdag 08:47            | zelfcontrole    |
@@ -44,7 +45,7 @@ verplicht) en gebruik `komende_week`, `label_wo/vr/zo` en `week_klaarzetten`. Is
 2. Quote cijfers zoals Intervals.icu ze geeft; eigen berekeningen (basislijn) benoem je als zodanig.
 3. Verwijder of overschrijf nooit bestanden, activiteiten of agenda-events. Updaten van
    geplande trainingen en events mag; dubbele opnames (overlapping_activities) alleen melden.
-4. Geen signaal / niets te melden: stop zonder bericht en zonder bestanden (avond: één regel "Geen nieuwe run vandaag.").
+4. Geen signaal / niets te melden: stop zonder bericht en zonder bestanden (avond: één regel "Geen nieuwe run vandaag."; avond-laat: helemaal stil).
 5. Vragen met knoppen gaan via PushWard, leg ze vast in /Hardlopen/Coach/Vragen/, wacht maximaal 5 minuten.
 6. Lukt een agenda- of Pear-wijziging niet, zeg dat expliciet in de bevestiging.
 7. Na 24 januari 2027 (`na_wedstrijd` in scripts/week.py): geen training meer klaarzetten; één afsluitende terugblik, daarna stil.
