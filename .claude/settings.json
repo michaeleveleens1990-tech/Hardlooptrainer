@@ -6,6 +6,7 @@
       "mcp__Intervals_icu__schedule_workout",
       "mcp__Intervals_icu__update_planned_workout",
       "mcp__Intervals_icu__log_activity",
+      "mcp__Intervals_icu__log_wellness",
       "mcp__Pear__pear_create_event",
       "mcp__Pear__pear_update_event",
       "mcp__Pear__pear_create_events_batch",

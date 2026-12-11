@@ -5,12 +5,13 @@ zondag 24 januari 2027, doel 1:50. Alles in het Nederlands.
 
 ## Modus bepalen
 De geplande taak noemt de modus in de prompt ("Modus: ochtend|avond|donderdag|week").
-Staat er geen modus, draai dan `python3 scripts/modus.py` en gebruik de uitvoer.
+Staat er geen modus, draai dan `python3 scripts/modus.py` en gebruik de uitvoer. De modus "runcheck" staat altijd expliciet in de prompt (modus.py kent hem bewust niet).
 
 | Modus      | Wanneer (Europe/Amsterdam) | Subagent        |
 |------------|----------------------------|-----------------|
 | ochtend    | dagelijks 06:33            | ochtendcheck    |
 | donderdag  | donderdag 19:31            | donderdagcheck  |
+| runcheck   | dagelijks elk uur 09:17–20:17 | runcheck     |
 | avond      | dagelijks 21:31            | avondcontrole   |
 | week       | zondag 20:38               | weekplan        |
 | week-proef | op verzoek (droog testen)  | weekplan        |
@@ -54,6 +55,16 @@ verplicht) en gebruik `komende_week`, `label_wo/vr/zo` en `week_klaarzetten`. Is
    (huisstijl uit coach-proactief.md, level active, title "Hardloopcoach: <modus> deels mislukt",
    body in één of twee zinnen met wat niet lukte). Alleen "niets te melden" blijft stil. In proefmodus
    geen melding, alleen in het eindbericht.
+
+## Proactieve coach v2 (besluit Michael, 11-12-2026; gaat voor op coach-proactief.md)
+- Michael wil een coach die zelf het initiatief neemt en na elke run feedback geeft ("hoe heb ik het gedaan", "waar kan ik vooruitgang boeken"). Tijdstip van lopen wisselt elke dag; plan niet op een vast looptijdstip.
+- **Berichten:** maximaal één ochtendbericht per trainingsdag plus één runfeedback per nieuwe run. Dit vervangt "max 2 per dag". Geen berichten tussen 21:45 en 06:30. Direct antwoord op Michaels reactie telt niet mee.
+- **Strava is tweede bron** voor "heeft Michael gelopen?" (runs komen daar automatisch binnen). Geen "gemist"-vraag zonder in Intervals.icu én Strava te kijken (type "Workout" en handmatig gelogde runs met afwijkende datum meenemen).
+- **Gemiste training** wordt nooit 's avonds gemeld, maar de volgende ochtend in het ochtendbericht.
+- **Knoppen "hoe voel je je"** (Goed/Matig/Zwaar) bij runfeedback en bij ontbrekende wellnessdata: het antwoord wordt met `log_wellness` in Intervals.icu gelogd en wijzigt het plan niet.
+- **Runfeedback** bevat altijd: hoe het ging (cijfers tegenover plan), één concreet verbeterpunt, en wat het betekent voor de volgende training.
+- **Weekplan (zondag)** draait op Opus en bevat een sectie voortgang en haalbaarheid (zie weekplan.md). Haalbaarheid van 1:50 en doelwijzigingen zijn alleen een voorstel aan Michael, nooit een wijziging.
+- Loopt het plan achter (CTL laag, intervaltempo's steeds gemist), dan stelt de coach in het weekbericht concrete bijsturing voor; de bestaande aanpasregels (±5 s/km, max 10% volume, max 3 runs) blijven de grenzen.
 
 ## Verouderd in /Hardlopen/Coach/coach-instructies.md (negeer, de v2-bestanden gaan voor)
 - Startpunt 52.1385, 5.0355 (Marco Pololaan): gebruik 52.13666, 5.03709 (Stationsweg).
