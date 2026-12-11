@@ -51,6 +51,7 @@ verplicht) en gebruik `komende_week`, `label_wo/vr/zo` en `week_klaarzetten`. Is
 6. Lukt een agenda- of Pear-wijziging niet, zeg dat expliciet in de bevestiging.
 7. Na 24 januari 2027 (`na_wedstrijd` in scripts/week.py): geen training meer klaarzetten; één afsluitende terugblik, daarna stil.
 8. "Verslag"-knop/-link: https://claude.ai/artifact/DqqHob7u2EacwpiDNsk4Qz
+   **Elke runbespreking in de chat** (ook als de hoofdsessie een subagent-verslag doorgeeft of zelf een run analyseert) eindigt met de regel "Uitgebreid verslag met grafieken, plan tegenover gelopen en aanbeveling: <link>" op een eigen regel. Niet weglaten, ook niet bij een korte bespreking.
 9. **Fouten niet verzwijgen.** Faalt een stap die het resultaat raakt (connector weg, Dropbox-schrijffout,
    GPX of Komoot onbereikbaar, route na alle pogingen afgekeurd), stuur dan één PushWard-melding
    (huisstijl uit coach-proactief.md, level active, title "Hardloopcoach: <modus> deels mislukt",
