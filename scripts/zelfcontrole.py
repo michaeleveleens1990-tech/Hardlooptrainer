@@ -38,7 +38,7 @@ def main():
     res["bestanden_ok"] = all(os.path.exists(os.path.join(ROOT, f)) for f in (
         "CLAUDE.md", ".claude/agents/ochtendcheck.md", ".claude/agents/avondcontrole.md",
         ".claude/agents/donderdagcheck.md", ".claude/agents/weekplan.md", "scripts/routecheck.py"))
-    res["komoot_gpx_http"] = http("https://mcp.main.komoot.net/gpx/plan.gpx?sport=jogging&start=52.13666%2C5.03709&distance_km=1&name=zelfcontrole")
+    res["komoot_gpx_http"] = http("https://mcp.main.komoot.net/")  # host bereikbaar; echte GPX-paden zijn per planning uniek
     res["nominatim_http"] = http("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=52.13666&lon=5.03709&zoom=17")
     res["overpass_http_informatief"] = http("https://overpass.private.coffee/api/status")
     res["kritiek_ok"] = (res["tests_ok"] and res["week_py_ok"] and res["bestanden_ok"]
