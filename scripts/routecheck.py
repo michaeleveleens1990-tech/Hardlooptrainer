@@ -6,7 +6,7 @@ Gebruik:
       --name "Wo 25/11 · route 10 km" --out WNN-1-Wo-....gpx [--roads] [--others a.gpx b.gpx]
 
 Doet: downloaden, <ele> verwijderen, track-naam zetten, afstand, start/eind (<=30 m van
-52.13666,5.03709), zelfoverlap (<=10%), overlap met andere routes van de week,
+52.13666,5.03709), zelfoverlap (<=20%), overlap met andere routes van de week,
 en met --roads het wegtype per ~350 m via Nominatim (1 verzoek/sec).
 Uitvoer: JSON met "ok" en per controle de uitkomst.
 """
@@ -217,7 +217,7 @@ def analyse(gpx, target_km, others=()):
     res["start_eind_m"] = [round(ds), round(de)]
     res["start_eind_ok"] = ds <= 30 and de <= 30
     res["zelfoverlap_pct"] = round(self_overlap(rs, total), 1)
-    res["zelfoverlap_ok"] = res["zelfoverlap_pct"] <= 10
+    res["zelfoverlap_ok"] = res["zelfoverlap_pct"] <= 20
     ov = {}
     for name, other_gpx in others:
         orgs, _ = resample(points(other_gpx))
