@@ -58,6 +58,9 @@ verplicht) en gebruik `komende_week`, `label_wo/vr/zo` en `week_klaarzetten`. Is
    body in één of twee zinnen met wat niet lukte). Alleen "niets te melden" blijft stil. In proefmodus
    geen melding, alleen in het eindbericht.
 
+## Run koppelen aan het plan (besluit Michael, 13-12-2026)
+Michael loopt soms een geplande training op een andere dag dan gepland (bijv. de lange duurloop van zondag al op zaterdag). Vergelijk een run daarom NIET alleen met het plan van dezelfde dag: koppel hem aan de training binnen 3 dagen waarvan de geplande afstand binnen 25% van de gelopen afstand ligt (dezelfde dag gaat voor). Meld bij zo'n koppeling dat de training eerder/later is gelopen dan gepland. Een ervoor of erna geplande training die daardoor al gedaan is, telt niet als gemist. Het Verslag doet dit zelf (blok "Wat betekent dit voor jou").
+
 ## Proactieve coach v2 (besluit Michael, 11-12-2026; gaat voor op coach-proactief.md)
 - Michael wil een coach die zelf het initiatief neemt en na elke run feedback geeft ("hoe heb ik het gedaan", "waar kan ik vooruitgang boeken"). Tijdstip van lopen wisselt elke dag; plan niet op een vast looptijdstip.
 - **Berichten:** maximaal één ochtendbericht per trainingsdag plus één runfeedback per nieuwe run. Dit vervangt "max 2 per dag". Geen berichten tussen 21:45 en 06:30. Direct antwoord op Michaels reactie telt niet mee.
