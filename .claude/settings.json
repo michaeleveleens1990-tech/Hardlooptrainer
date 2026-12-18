@@ -66,7 +66,11 @@
       "mcp__komoot__show_route",
       "mcp__komoot__get_route_details",
       "mcp__komoot__find_routes_near_coordinates",
-      "mcp__komoot__find_routes_by_location"
+      "mcp__komoot__find_routes_by_location",
+      "mcp__Notion__notion-search",
+      "mcp__Notion__notion-fetch",
+      "mcp__Notion__notion-query-data-sources",
+      "mcp__Notion__notion-create-pages"
     ],
     "deny": [
       "mcp__Dropbox__delete",
