@@ -6,7 +6,8 @@ PushWard) controleert de agent zelf met tools. Uitvoer: JSON; "kritiek_ok" is fa
 essentieels faalt (tests, week.py, Komoot of Nominatim). Overpass is informatief: zonder Overpass
 valt routecheck terug op Nominatim.
 """
-import json, os, subprocess, sys, urllib.request
+import json
+import time, os, subprocess, sys, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = "hardloopcoach-zelfcontrole/1.0"
@@ -39,7 +40,12 @@ def main():
         "CLAUDE.md", ".claude/agents/ochtendcheck.md", ".claude/agents/avondcontrole.md",
         ".claude/agents/donderdagcheck.md", ".claude/agents/weekplan.md", "scripts/routecheck.py"))
     res["komoot_gpx_http"] = http("https://mcp.main.komoot.net/")  # host bereikbaar; echte GPX-paden zijn per planning uniek
-    res["nominatim_http"] = http("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=52.13666&lon=5.03709&zoom=17")
+    # Nominatim limiteert per seconde (629/429): een rate-limit is geen storing, dus een paar keer opnieuw proberen.
+    for poging in range(4):
+        res["nominatim_http"] = http("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=52.13666&lon=5.03709&zoom=17")
+        if res["nominatim_http"] not in (429, 629):
+            break
+        time.sleep(6)
     res["overpass_http_informatief"] = http("https://overpass.private.coffee/api/status")
     res["kritiek_ok"] = (res["tests_ok"] and res["week_py_ok"] and res["bestanden_ok"]
                          and res["komoot_gpx_http"] == 200 and res["nominatim_http"] == 200)
